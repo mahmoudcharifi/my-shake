@@ -52,9 +52,9 @@ const PRODUCTS = [
     fr: { name: "Oreo",     desc: "Éclats d'Oreo et chocolat blanc." },
     en: { name: "Oreo",     desc: "Oreo pieces and white chocolate." } },
 
-  { id: "mms", price: 20, image: "assets/img/mms.jpg",
-    fr: { name: "Mms",      desc: "Chocolat et bonbons colorés." },
-    en: { name: "M&M's",    desc: "Chocolate and colourful candies." } },
+  // { id: "mms", price: 20, image: "assets/img/mms.jpg",
+  //   fr: { name: "Mms",      desc: "Chocolat et bonbons colorés." },
+  //   en: { name: "M&M's",    desc: "Chocolate and colourful candies." } },
 
   /* ----------------------------------------------------------------
      PRODUITS SANS PHOTO POUR L'INSTANT (masqués sur le site).
@@ -69,9 +69,9 @@ const PRODUCTS = [
   //   fr: { name: "Scoopable cookie", desc: "" },
   //   en: { name: "Scoopable cookie", desc: "" } },
 
-  // { id: "marshmallow", price: 21, image: "assets/img/marshmallow.jpg",
-  //   fr: { name: "Marshmallow", desc: "" },
-  //   en: { name: "Marshmallow", desc: "" } },
+  { id: "marshmallow", price: 21, image: "assets/img/mms.jpg",
+    fr: { name: "Marshmallow", desc: "" },
+    en: { name: "Marshmallow", desc: "" } },
 
   { id: "triple-chocolat", price: 22, image: "assets/img/TripleChokola.jpg",
     fr: { name: "Triple chocolat", desc: "" },
