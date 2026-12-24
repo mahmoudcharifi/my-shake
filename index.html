@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>My Shake · Cookies et glaces à Salé</title>
+<meta name="description" content="My Shake : cookies faits maison, glace et petites douceurs à Salé. Découvre le menu et commande sur WhatsApp. Livraison à Salé.">
+<meta name="theme-color" content="#345a47">
+<meta property="og:title" content="My Shake · Cookies et glaces à Salé">
+<meta property="og:description" content="Cookies faits maison, glace et petites douceurs. Commande sur WhatsApp.">
+<meta property="og:type" content="website">
+<!-- Quand le site a son adresse Vercel, ajoute : <meta property="og:image" content="https://TON-SITE.vercel.app/assets/img/logo.jpg"> -->
+<link rel="icon" href="assets/img/logo-nav.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand" href="#commander" aria-label="My Shake"><img src="assets/img/logo-nav.png" alt="My Shake" width="505" height="330"></a>
+  <nav class="links" aria-label="Navigation">
+    <a href="#cookies" data-i18n="nav_cookies"></a>
+    <a href="#menu" data-i18n="nav_menu"></a>
+    <a href="#offers" id="nav-offers" data-i18n="nav_offers" hidden></a>
+    <a href="#contact" data-i18n="nav_contact"></a>
+  </nav>
+  <button class="chip" id="lang" type="button"></button>
+</header>
+
+<main>
+  <!-- HERO : vidéo + formule spéciale -->
+  <section class="hero" id="commander">
+    <div class="stage">
+      <div class="hero-media"><video id="hv" muted loop playsinline preload="metadata" poster="assets/video/special-poster.jpg" aria-hidden="true"></video></div>
+      <div id="floats"></div>
+      <div class="sticker" aria-hidden="true"><small id="st-t"></small><b id="st-p"></b><span>dh</span></div>
+    </div>
+    <div class="hero-text">
+      <p class="eyebrow" data-i18n="hero_eyebrow"></p>
+      <h1 data-i18n-html="hero_title"></h1>
+      <p class="lead" id="hero-desc"></p>
+      <div class="cta">
+        <button class="btn" id="hero-add" type="button" data-add="special"></button>
+        <a class="btn ghost" href="#menu" data-i18n="hero_menu"></a>
+      </div>
+      <ul class="points" id="points"></ul>
+    </div>
+  </section>
+
+  <div class="strip" aria-hidden="true"><span id="strip"></span></div>
+
+  <!-- CARROUSEL 3D -->
+  <section class="sec" id="cookies">
+    <h2 data-i18n="cookies_title"></h2>
+    <p class="sub" data-i18n="cookies_sub"></p>
+    <div class="cf" id="cf" role="group" aria-roledescription="carousel"></div>
+    <div class="cf-info">
+      <span class="badge" id="cf-badge" hidden></span><h3 id="cf-name"></h3><p id="cf-desc"></p>
+      <div class="cf-buy"><b id="cf-price"></b><button class="btn sm" id="cf-add" type="button"></button></div>
+    </div>
+    <div class="ctrl"><button id="cf-prev" type="button" aria-label="←">←</button><button id="cf-next" type="button" aria-label="→">→</button></div>
+  </section>
+
+  <!-- MENU -->
+  <section class="sec" id="menu">
+    <h2 data-i18n="menu_title"></h2>
+    <p class="sub" id="menu-sub"></p>
+    <div class="grid" id="grid"></div>
+    <a class="btn ghost dark onsite-only" href="#commander" data-i18n="onsite_delivery"></a>
+  </section>
+
+  <!-- OFFRES SPÉCIALES : la bande n'apparaît que s'il y a au moins une offre dans js/data.js -->
+  <div class="band" id="offers" hidden>
+    <section class="sec offers">
+      <p class="eyebrow" data-i18n="offers_tag"></p>
+      <h2 data-i18n="offers_title"></h2>
+      <p class="sub" data-i18n="offers_sub"></p>
+      <div class="deals" id="offers-grid"></div>
+    </section>
+  </div>
+
+  <section class="sec how">
+    <h2 data-i18n="how_title"></h2>
+    <div class="steps">
+      <div><b>1</b><h3 data-i18n="how1_t"></h3><p data-i18n="how1_d"></p></div>
+      <div><b>2</b><h3 data-i18n="how2_t"></h3><p data-i18n="how2_d"></p></div>
+      <div><b>3</b><h3 data-i18n="how3_t"></h3><p data-i18n="how3_d"></p></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" id="contact">
+  <img class="foot-logo" src="assets/img/logo-nav.png" alt="My Shake" width="505" height="330">
+  <h2 data-i18n="contact_title"></h2>
+  <address id="address"></address>
+  <p id="hours"></p>
+  <div class="links2">
+    <a class="btn" id="l-map" target="_blank" rel="noopener" data-i18n="contact_map"></a>
+    <a class="btn ghost" id="l-call" data-i18n="contact_call"></a>
+    <a class="btn ghost" id="l-wa" target="_blank" rel="noopener">WhatsApp</a>
+    <a class="btn ghost" id="l-ig" target="_blank" rel="noopener">Instagram</a>
+  </div>
+  <small>© <span id="year"></span> My Shake</small>
+</footer>
+
+<!-- PANIER -->
+<div class="cartbar" id="cartbar" hidden>
+  <span id="cart-sum"></span>
+  <button class="btn sm" id="cart-open" type="button" data-i18n="cart_view"></button>
+</div>
+<div class="scrim" id="scrim" hidden></div>
+<aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-t" hidden>
+  <div class="sheet-h"><h3 id="sheet-t" data-i18n="cart_title"></h3><button id="sheet-x" class="x" type="button" aria-label="×">×</button></div>
+  <ul id="cart-list"></ul>
+  <p class="note" id="cart-note"></p>
+  <div class="sheet-f"><b id="cart-total"></b><a class="btn" id="cart-wa" target="_blank" rel="noopener" data-i18n="cart_send"></a></div>
+  <button class="link" id="cart-clear" type="button" data-i18n="cart_clear"></button>
+</aside>
+
+<script src="js/data.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

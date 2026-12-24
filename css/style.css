@@ -1,0 +1,172 @@
+/* My Shake : thème unique, vert du logo */
+:root{
+  --green:#365746; --green-d:#274236; --cream:#f6f1e4; --card:#fffdf6; --ink:#1f2b24;
+  --gold:#eba33c; --muted:#5d6b63;
+  --r:22px; --nav-h:72px; color-scheme:light;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{overflow-x:clip;scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 8px);-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--cream);color:var(--ink);font:17px/1.55 Nunito,system-ui,-apple-system,Segoe UI,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom,0)}
+h1,h2,h3{font-family:"Lilita One",Impact,system-ui,sans-serif;font-weight:400;line-height:1.05;margin:0}
+p{margin:0}img{max-width:100%;height:auto;display:block}
+[hidden]{display:none!important}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* ---------- Barre du haut ---------- */
+.nav{position:fixed;inset:0 0 auto 0;z-index:20;height:calc(var(--nav-h) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0) max(4vw,16px) 0;display:flex;align-items:center;gap:18px;background:rgba(54,87,70,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:var(--cream)}
+.brand img{height:50px;width:auto;border-radius:10px}
+.links{margin-left:auto;display:flex;gap:6px}
+.links a{color:inherit;text-decoration:none;font-weight:800;font-size:.95rem;padding:8px 14px;border-radius:99px}
+.links a:hover{background:rgba(255,255,255,.14)}
+.chip{font:800 .9rem Nunito,sans-serif;color:var(--cream);background:none;border:2px solid currentColor;border-radius:99px;padding:7px 16px;cursor:pointer}
+.chip:hover{background:rgba(255,255,255,.14)}
+
+/* ---------- Boutons ---------- */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:800 1rem Nunito,sans-serif;text-decoration:none;cursor:pointer;border:2px solid var(--gold);background:var(--gold);color:#2a1d0c;padding:14px 26px;border-radius:99px;transition:transform .15s,box-shadow .15s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 8px 18px #0003}
+.btn.ghost{background:transparent;color:inherit;border-color:currentColor}
+.btn.ghost.dark{color:var(--green)}
+.btn.sm{padding:10px 20px;font-size:.95rem}
+.onsite-only{display:none;margin-top:28px}
+
+/* ---------- Hero ---------- */
+.hero{background:var(--green);color:var(--cream);padding:calc(var(--nav-h) + env(safe-area-inset-top,0px) + 8px) 6vw 7vh;min-height:100svh;display:grid;align-items:end;position:relative;overflow:hidden}
+.stage{position:absolute;inset:0}
+.hero-media{position:absolute;inset:0}
+.hero-media video{width:100%;height:100%;object-fit:cover}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(15,28,21,.94) 12%,rgba(15,28,21,.62) 52%,rgba(15,28,21,.18) 85%)}
+.float,.sticker{display:none}
+.hero-text{position:relative;z-index:2;max-width:640px}
+.eyebrow{text-shadow:0 1px 8px rgba(0,0,0,.55);font-weight:800;letter-spacing:.18em;font-size:.85rem;color:var(--gold);margin-bottom:10px}
+h1{font-size:clamp(3rem,13vw,6.4rem);margin-bottom:14px}
+h1 em{font-style:normal;color:var(--gold)}
+.lead{font-size:1.15rem;max-width:34ch;margin-bottom:26px;opacity:.95}
+.cta{display:flex;flex-wrap:wrap;gap:12px}
+.points{list-style:none;padding:0;margin:26px 0 0;display:flex;flex-wrap:wrap;gap:8px 18px;font-weight:800;font-size:.9rem;opacity:.9}
+.points li::before{content:"✦ ";color:var(--gold)}
+@media(min-width:900px){
+  .hero{grid-template-columns:1.1fr .9fr;align-items:center;gap:4vw;padding:calc(var(--nav-h) + 48px) 6vw 64px;min-height:min(100svh,920px);
+    background:radial-gradient(60% 80% at 74% 48%,#527f68 0%,var(--green) 60%,#2a4538 100%)}
+  .hero::after{display:none}
+  .hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(246,241,228,.09) 2px,transparent 2.5px);background-size:34px 34px;mask-image:linear-gradient(90deg,#000,transparent 70%);-webkit-mask-image:linear-gradient(90deg,#000,transparent 70%)}
+  .stage{--vh:min(72vh,660px);position:relative;inset:auto;grid-column:2;grid-row:1;justify-self:center;height:var(--vh);width:calc(var(--vh) * 9 / 16);transform:rotate(2.5deg);transition:transform .5s;z-index:2}
+  .stage:hover{transform:rotate(0)}
+  .hero-media{border-radius:34px;overflow:hidden;border:7px solid var(--cream);box-shadow:0 40px 70px rgba(0,0,0,.45),0 0 0 14px rgba(246,241,228,.08)}
+  .float{display:block;position:absolute;width:150px;height:150px;border-radius:50%;object-fit:cover;border:5px solid var(--cream);box-shadow:0 18px 32px rgba(0,0,0,.45);animation:bob 5s ease-in-out infinite alternate}
+  .f1{left:-95px;top:14%}.f2{right:-80px;bottom:9%;width:128px;height:128px;animation-delay:-2.5s}
+  .sticker{display:grid;place-content:center;text-align:center;position:absolute;right:-46px;top:-18px;width:124px;height:124px;border-radius:50%;background:var(--gold);color:#2a1d0c;transform:rotate(12deg);box-shadow:0 12px 26px rgba(0,0,0,.4);border:3px dashed #2a1d0c55;line-height:1}
+  .sticker small{font-weight:800;letter-spacing:.14em;font-size:.68rem}.sticker b{font:2.5rem "Lilita One",sans-serif}.sticker span{font-weight:800;font-size:.8rem}
+  .hero-text{grid-column:1;grid-row:1;max-width:none;padding-left:2vw}
+  h1{font-size:clamp(4rem,7.2vw,7rem)}
+}
+@keyframes bob{to{transform:translateY(-16px) rotate(4deg)}}
+
+.strip{background:var(--gold);color:#2a1d0c;overflow:hidden;white-space:nowrap;padding:12px 0;font:1.5rem "Lilita One",sans-serif}
+.strip span{display:inline-block;animation:slide 30s linear infinite}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* ---------- Sections ---------- */
+.sec{max-width:1180px;margin:auto;padding:76px 5vw}
+.sec h2{font-size:clamp(2.2rem,6vw,3.6rem);color:var(--green);margin-bottom:8px}
+.sub{color:var(--muted);margin-bottom:30px}
+
+/* Carrousel 3D */
+#cookies{overflow-x:clip}
+.cf{--w:clamp(210px,58vw,330px);position:relative;height:calc(var(--w) + 24px);perspective:1100px;touch-action:pan-y;user-select:none;-webkit-user-select:none;margin-top:10px}
+.cf figure{position:absolute;left:50%;top:12px;width:var(--w);height:var(--w);margin:0 0 0 calc(var(--w) / -2);transition:transform .6s cubic-bezier(.2,.8,.2,1),opacity .6s;cursor:pointer}
+.cf img{width:100%;height:100%;object-fit:cover;border-radius:28px;box-shadow:0 28px 46px #0004;pointer-events:none;-webkit-user-drag:none}
+.cf-info{text-align:center;margin-top:18px}
+.cf-info h3{font-size:2.3rem;color:var(--green)}.cf-info p{color:var(--muted);min-height:1.6em}
+.cf-buy{display:flex;align-items:center;justify-content:center;gap:18px;margin-top:10px}
+.cf-buy b{font:2rem "Lilita One",sans-serif;color:var(--green)}
+.ctrl{display:flex;justify-content:center;gap:12px;margin-top:16px}
+.ctrl button{width:50px;height:50px;border-radius:50%;border:2px solid var(--green);background:none;color:var(--green);font-size:1.3rem;cursor:pointer}
+.ctrl button:hover{background:var(--green);color:var(--cream)}
+
+/* Grille menu / offres */
+.grid{display:grid;gap:20px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
+.card{background:var(--card);border-radius:var(--r);overflow:hidden;box-shadow:0 8px 24px rgba(31,43,36,.1);display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-5px);box-shadow:0 16px 30px rgba(31,43,36,.16)}
+.card img{width:100%;aspect-ratio:1;object-fit:cover}
+.card-b{padding:16px 18px 20px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{font-size:1.55rem;color:var(--green)}
+.card p{color:var(--muted);font-size:.93rem;flex:1}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+.price{font:1.6rem "Lilita One",sans-serif;color:var(--green)}
+
+/* Étapes */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:18px;margin-top:24px}
+.steps div{background:var(--green);color:var(--cream);padding:26px;border-radius:var(--r)}
+.steps b{font:3rem "Lilita One",sans-serif;color:var(--gold);line-height:1}
+.steps h3{font-size:1.6rem;margin:6px 0}.steps p{opacity:.9}
+
+/* Pied de page */
+.foot{background:var(--green);color:var(--cream);text-align:center;padding:56px 5vw calc(56px + env(safe-area-inset-bottom,0px))}
+.foot-logo{width:170px;margin:0 auto 18px;border-radius:14px}
+.foot h2{font-size:2.4rem;margin-bottom:10px}
+.foot address{font-style:normal}.foot #hours{margin-top:4px;color:var(--gold);font-weight:800}
+.links2{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:24px 0}
+.foot small{opacity:.7}
+
+/* Panier */
+.cartbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:30;width:min(94vw,520px);display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--ink);color:var(--cream);padding:10px 12px 10px 22px;border-radius:99px;box-shadow:0 14px 34px #0006;font-weight:800;white-space:nowrap}
+.scrim{position:fixed;inset:0;background:#0008;z-index:40}
+.sheet{position:fixed;z-index:50;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,560px);max-height:88svh;overflow:auto;background:var(--card);border-radius:26px 26px 0 0;padding:20px 22px calc(20px + env(safe-area-inset-bottom,0px));box-shadow:0 -16px 50px #0005}
+.sheet-h{display:flex;justify-content:space-between;align-items:center}
+.sheet-h h3{font-size:1.9rem;color:var(--green)}
+.x{border:0;background:none;font-size:2rem;line-height:1;cursor:pointer;color:var(--ink);padding:4px 10px}
+#cart-list{list-style:none;padding:0;margin:12px 0}
+#cart-list li{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:2px dotted #c9c2ad}
+#cart-list .n{flex:1;font-weight:800}
+.qty{display:flex;align-items:center;gap:8px}
+.qty button{width:32px;height:32px;border-radius:50%;border:2px solid var(--green);background:none;color:var(--green);font-weight:800;cursor:pointer}
+.note{color:var(--muted);font-size:.9rem;margin-bottom:14px}
+.sheet-f{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sheet-f b{white-space:nowrap;font:1.9rem "Lilita One",sans-serif;color:var(--green)}
+.sheet-f .btn{background:#1f7a47;border-color:#1f7a47;color:#fff}
+.link{display:block;margin:14px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit}
+
+/* ---------- Mode « sur place » (lien #surplace) : menu seul ---------- */
+.onsite .hero,.onsite .strip,.onsite #cookies,.onsite .how,.onsite .links,.onsite [data-add],.onsite .cartbar,.onsite .sheet,.onsite .scrim{display:none!important}
+.onsite .onsite-only{display:inline-flex}
+.onsite main{padding-top:calc(var(--nav-h) + env(safe-area-inset-top,0px))}
+
+/* ---------- Petits écrans ---------- */
+@media(max-width:700px){
+  :root{--nav-h:64px}
+  .links{display:none}.chip{margin-left:auto}
+  .brand img{height:44px}
+  .sec{padding:56px 18px}
+  .grid{grid-template-columns:repeat(2,1fr);gap:12px}
+  .card-b{padding:12px 12px 14px}.card h3{font-size:1.25rem}.card p{font-size:.82rem}
+  .price{font-size:1.3rem}.row .btn.sm{padding:8px 14px;font-size:.85rem}
+  
+  .sheet-f .btn{padding:12px 16px;font-size:.92rem}.cartbar{font-size:.95rem}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+/* ---------- Nos cookies : centré + badge ---------- */
+#cookies{text-align:center}#cookies .sub{margin-left:auto;margin-right:auto}
+.badge{display:inline-block;background:var(--gold);color:#2a1d0c;font-weight:800;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;padding:4px 12px;border-radius:99px;margin-bottom:6px}
+.ph{position:relative}.badge.on-img{position:absolute;top:12px;left:12px;z-index:1;margin:0;box-shadow:0 4px 10px #0004}
+
+/* ---------- Offres spéciales ---------- */
+.band{background:var(--green-d);background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.035) 0 16px,transparent 16px 32px);color:var(--cream);position:relative}
+.band::before,.band::after{content:"";position:absolute;left:0;right:0;height:14px;background:radial-gradient(circle at 10px 0,var(--cream) 9px,transparent 10px) 0 0/20px 14px repeat-x}
+.band::before{top:0}.band::after{bottom:0;transform:scaleY(-1)}
+.offers h2{color:var(--cream)}.offers .sub{color:rgba(246,241,228,.78)}
+.offers .eyebrow{margin-bottom:4px}
+.deals{display:grid;gap:26px;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr))}
+.deal{position:relative;display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);background:var(--cream);color:var(--ink);border-radius:28px;overflow:hidden;box-shadow:0 22px 44px rgba(0,0,0,.35);outline:4px dashed var(--gold);outline-offset:-12px}
+.deal-img{min-height:100%;background:var(--gold)}.deal-img img{width:100%;height:100%;object-fit:cover}
+.deal-ph{height:100%;min-height:200px;display:grid;place-items:center;font-size:5.5rem;background:radial-gradient(circle at 50% 40%,#f6c66c,var(--gold))}
+.deal-b{padding:30px 26px 26px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.deal-b h3{font-size:2rem;color:var(--green)}.deal-b p{color:var(--muted)}
+.deal-price{display:flex;align-items:baseline;gap:6px;margin-top:6px;color:var(--green)}
+.deal-price b{font:4rem "Lilita One",sans-serif;line-height:.9}.deal-price span{font:1.5rem "Lilita One",sans-serif}
+.deal-price s{margin-left:10px;color:var(--muted);font-weight:800}
+.save{background:#1f7a47;color:#fff;font-weight:800;font-size:.85rem;padding:5px 14px;border-radius:99px}
+.deal .btn{margin-top:10px}
+.burst{position:absolute;z-index:2;top:-4px;left:-4px;width:98px;height:98px;display:grid;place-items:center;background:var(--green);color:var(--cream);font:1.15rem "Lilita One",sans-serif;letter-spacing:.04em;transform:rotate(-14deg);
+  clip-path:polygon(50.0% 0.0%, 57.8% 10.8%, 69.1% 3.8%, 72.2% 16.7%, 85.4% 14.6%, 83.3% 27.8%, 96.2% 30.9%, 89.2% 42.2%, 100.0% 50.0%, 89.2% 57.8%, 96.2% 69.1%, 83.3% 72.2%, 85.4% 85.4%, 72.2% 83.3%, 69.1% 96.2%, 57.8% 89.2%, 50.0% 100.0%, 42.2% 89.2%, 30.9% 96.2%, 27.8% 83.3%, 14.6% 85.4%, 16.7% 72.2%, 3.8% 69.1%, 10.8% 57.8%, 0.0% 50.0%, 10.8% 42.2%, 3.8% 30.9%, 16.7% 27.8%, 14.6% 14.6%, 27.8% 16.7%, 30.9% 3.8%, 42.2% 10.8%);filter:drop-shadow(0 4px 6px #0005)}
+@media(max-width:700px){.deal{grid-template-columns:1fr}.deal-img{aspect-ratio:16/10}.deal-b{padding:24px 20px 22px}.deal-price b{font-size:3.2rem}}
