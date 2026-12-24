@@ -23,7 +23,7 @@
     $("#hero-add").textContent = T("add_special");
     $("#st-t").textContent = T("hero_sticker"); $("#st-p").textContent = SPECIAL.price;
     $("#points").innerHTML = T("hero_points").map(x => `<li>${esc(x)}</li>`).join("");
-    $("#strip").textContent = T("strip").repeat(8);
+    $("#strip").textContent = T("strip").repeat(60);
     $("#menu-sub").textContent = T(onSite ? "menu_sub_onsite" : "menu_sub_home");
     $("#address").textContent = BUSINESS.address + " · " + BUSINESS.phoneDisplay;
     const h = BUSINESS.hours[lang]; $("#hours").textContent = h || ""; $("#hours").hidden = !h;
