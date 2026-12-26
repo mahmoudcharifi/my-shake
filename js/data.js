@@ -91,7 +91,7 @@ const PRODUCTS = [
    Pour créer une offre : enlève les « // » devant le bloc d'exemple et change les textes et le prix.
    « image » et « oldPrice » (ancien prix barré, affiche « Tu économises ») sont facultatifs : supprime la ligne si inutile. */
 const OFFERS = [
-  { id: "box6", price: 110, oldPrice: 132, image: "assets/img/box6.jpg",
+  { id: "box6", price: 110, oldPrice: 127, image: "assets/img/box6.jpg",
     fr: { name: "Box 6 cookies", desc: "6 cookies au choix, parfait pour les occasions." },
     en: { name: "Box of 6 cookies", desc: "Any 6 cookies you like, perfect for special occasions." } },
 ];
