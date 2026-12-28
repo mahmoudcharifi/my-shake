@@ -65,9 +65,9 @@ const PRODUCTS = [
        4. git add . && git commit -m "Ajout cookie X" && git push
      ---------------------------------------------------------------- */
 
-  // { id: "scoopable", price: 25, image: "assets/img/scoopable.jpg",
-  //   fr: { name: "Scoopable cookie", desc: "" },
-  //   en: { name: "Scoopable cookie", desc: "" } },
+  { id: "scoopable", price: 25, image: "assets/img/scoopable.jpg",
+    fr: { name: "Scoopable cookie", desc: "Cookie fondant à déguster à la cuillère." },
+    en: { name: "Scoopable cookie", desc: "A warm, gooey cookie to eat with a spoon." } },
 
   { id: "marshmallow", price: 21, image: "assets/img/mms.jpg",
     fr: { name: "Marshmallow", desc: "Guimauve fondante et pépites de chocolat." },
