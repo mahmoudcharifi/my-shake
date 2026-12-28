@@ -70,20 +70,20 @@ const PRODUCTS = [
   //   en: { name: "Scoopable cookie", desc: "" } },
 
   { id: "marshmallow", price: 21, image: "assets/img/mms.jpg",
-    fr: { name: "Marshmallow", desc: "" },
-    en: { name: "Marshmallow", desc: "" } },
+    fr: { name: "Marshmallow", desc: "Guimauve fondante et pépites de chocolat." },
+    en: { name: "Marshmallow", desc: "Melting marshmallow and chocolate chips." } },
 
   { id: "triple-chocolat", price: 22, image: "assets/img/TripleChokola.jpg",
-    fr: { name: "Triple chocolat", desc: "" },
-    en: { name: "Triple chocolate", desc: "" } },
+    fr: { name: "Triple chocolat", desc: "Chocolat noir, au lait et blanc." },
+    en: { name: "Triple chocolate", desc: "Dark, milk and white chocolate." } },
 
   // { id: "kinder", price: 22, image: "assets/img/kinder.jpg",
   //   fr: { name: "Kinder", desc: "" },
   //   en: { name: "Kinder", desc: "" } },
 
-  // { id: "brookie", price: 15, image: "assets/img/brookie.jpg",
-  //   fr: { name: "Brookie", desc: "" },
-  //   en: { name: "Brookie", desc: "" } },
+  { id: "brookie", price: 15, image: "assets/img/brookies.jpg",
+    fr: { name: "Brookie", desc: "Mi-brownie, mi-cookie : une base brownie sous une couche de cookie." },
+    en: { name: "Brookie", desc: "Half brownie, half cookie: a brownie base under a cookie layer." } },
 ];
 
 /* ---------- OFFRES SPÉCIALES ----------
