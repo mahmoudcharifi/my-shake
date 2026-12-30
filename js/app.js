@@ -5,7 +5,27 @@
   const byId = id => ITEMS.find(i => i.id === id);
   const CAR = SETTINGS.carouselItems.length ? SETTINGS.carouselItems.map(id => PRODUCTS.find(p => p.id === id)).filter(Boolean) : PRODUCTS;
   const cart = {};
+  let mode = "pickup";   // "pickup" = retrait sur place, "delivery" = livraison (frais en plus + adresse)
   let lang = "fr", k = 0, onSite = location.hash === "#surplace";
+
+  /* Textes du choix retrait / livraison (en plus de ceux de data.js) */
+  const EXTRA = {
+    fr: {
+      mode_title: "Comment veux-tu ta commande ?", mode_pickup: "Je viens la récupérer", mode_delivery: "Livraison à Salé",
+      addr_label: "Ton adresse de livraison", addr_ph: "Quartier, rue, n° de maison ou d'immeuble...", addr_err: "Écris ton adresse pour qu'on puisse te livrer.",
+      note_pickup: "Retrait au magasin : N° 28, Lotissement, 1 Route de Mehdia, Salé.", note_delivery: "Livraison à Salé uniquement : {fee} dh en plus.",
+      sum_sub: "Sous-total", sum_fee: "Livraison",
+      wa_sub: "Sous-total", wa_fee: "Livraison", wa_mode: "Mode", wa_pickup: "Retrait sur place", wa_delivery: "Livraison à domicile (Salé)", wa_addr: "Adresse",
+    },
+    en: {
+      mode_title: "How would you like your order?", mode_pickup: "I'll pick it up", mode_delivery: "Delivery in Salé",
+      addr_label: "Your delivery address", addr_ph: "Neighborhood, street, house or building number...", addr_err: "Please enter your address so we can deliver.",
+      note_pickup: "Pick up in store: N° 28, Lotissement, 1 Route de Mehdia, Salé.", note_delivery: "Delivery in Salé only: {fee} dh extra.",
+      sum_sub: "Subtotal", sum_fee: "Delivery",
+      wa_sub: "Subtotal", wa_fee: "Delivery", wa_mode: "Mode", wa_pickup: "Pick up in store", wa_delivery: "Home delivery (Salé)", wa_addr: "Address",
+    },
+  };
+  for (const l in EXTRA) Object.assign(I18N[l], EXTRA[l]);
   try { lang = localStorage.getItem("lang") || "fr"; } catch (e) {}
   if (!I18N[lang]) lang = "fr";
   const T = key => I18N[lang][key] ?? key;
@@ -18,6 +38,7 @@
     document.documentElement.lang = lang;
     document.querySelectorAll("[data-i18n]").forEach(e => e.textContent = T(e.dataset.i18n));
     document.querySelectorAll("[data-i18n-html]").forEach(e => e.innerHTML = T(e.dataset.i18nHtml));
+    document.querySelectorAll("[data-i18n-ph]").forEach(e => e.placeholder = T(e.dataset.i18nPh));
     $("#lang").textContent = T("lang_btn");
     $("#hero-desc").textContent = SPECIAL[lang].desc + "  " + dh(SPECIAL.price);
     $("#hero-add").textContent = T("add_special");
@@ -56,14 +77,19 @@
     const p = CAR[k];
     $("#cf-name").textContent = p[lang].name; $("#cf-desc").textContent = p[lang].desc;
     $("#cf-price").textContent = dh(p.price);
+    const b3 = $("#cf-3d"); b3.hidden = !SETTINGS.show3d; b3.disabled = !p.model; b3.classList.toggle("soon", !p.model);
+    b3.dataset["3d"] = p.model ? p.id : ""; b3.innerHTML = `<i>3D</i> ${T(p.model ? "view3d" : "soon3d")}`;
     const bd = $("#cf-badge"); bd.hidden = !p.badge; bd.textContent = p.badge ? p.badge[lang] : ""; $("#cf-add").dataset.add = p.id;
   }
 
   /* ----- Menu et offres ----- */
+  const btn3d = p => !SETTINGS.show3d ? "" : p.model
+    ? `<button class="btn3d" type="button" data-3d="${p.id}"><i>3D</i> ${T("view3d")}</button>`
+    : `<button class="btn3d soon" type="button" disabled><i>3D</i> ${T("soon3d")}</button>`;
   function card(p) {
     const badge = p.badge ? `<span class="badge on-img">${esc(p.badge[lang])}</span>` : "";
     return `<article class="card"><div class="ph">${badge}<img src="${p.image}" alt="${esc(p[lang].name)}" loading="lazy" decoding="async" width="800" height="800"></div>
-      <div class="card-b"><h3>${esc(p[lang].name)}</h3><p>${esc(p[lang].desc)}</p>
+      <div class="card-b"><h3>${esc(p[lang].name)}</h3><p>${esc(p[lang].desc)}</p>${btn3d(p)}
       <div class="row"><span class="price">${dh(p.price)}</span><button class="btn sm" type="button" data-add="${p.id}">${T("add")}</button></div></div></article>`;
   }
   function deal(p) {
@@ -88,19 +114,52 @@
     document.querySelector('.links a[href="#menu"]').hidden = !s.menu;
   }
 
+  /* ----- Vue 3D (le visualiseur n'est chargé qu'à la première ouverture) ----- */
+  let m3dId = null;
+  async function open3d(id) {
+    const p = byId(id); if (!p || !p.model) return;
+    m3dId = id;
+    try { await import("./vendor/model-viewer-4.4.0.min.js"); } catch (e) {}
+    $("#m3d-title").textContent = p[lang].name; $("#m3d-price").textContent = dh(p.price);
+    $("#m3d-add").textContent = T("add"); $("#m3d-add").dataset.add = p.id;
+    $("#m3d-hint").textContent = T("m3d_hint") + " · " + T("m3d_size");
+    $("#m3d-body").innerHTML = `<model-viewer src="${p.model}" alt="${esc(p[lang].name)}" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" ar-placement="floor"
+      camera-controls touch-action="pan-y" auto-rotate auto-rotate-delay="800" rotation-per-second="22deg" camera-orbit="30deg 62deg auto"
+      shadow-intensity="1.1" shadow-softness=".8" exposure="1.05" environment-image="neutral"><button slot="ar-button" class="btn ar-btn">${T("ar_btn")}</button></model-viewer>`;
+    $("#m3d").hidden = false; $("#m3d-x").focus();
+  }
+  function close3d() { $("#m3d").hidden = true; $("#m3d-body").innerHTML = ""; m3dId = null; }
+
   /* ----- Panier ----- */
   const count = () => Object.values(cart).reduce((a, b) => a + b, 0);
   const total = () => Object.entries(cart).reduce((s, [id, q]) => s + byId(id).price * q, 0);
+  const fee = () => mode === "delivery" ? BUSINESS.deliveryFee : 0;
+  const addrValue = () => $("#addr-in").value.trim();
+
+  /* Lien WhatsApp : commande, mode (retrait ou livraison), adresse et total avec livraison */
+  function updateWa() {
+    const lines = Object.entries(cart).map(([id, q]) => `${q} x ${byId(id)[lang].name}`);
+    const msg = [T("wa_intro"), ...lines, "", `${T("wa_sub")} : ${dh(total())}`];
+    if (mode === "delivery") msg.push(`${T("wa_fee")} : ${dh(fee())}`);
+    msg.push(`${T("wa_total")} : ${dh(total() + fee())}`, "", `${T("wa_mode")} : ${T(mode === "delivery" ? "wa_delivery" : "wa_pickup")}`);
+    if (mode === "delivery") msg.push(`${T("wa_addr")} : ${addrValue()}`);
+    $("#cart-wa").href = wa(msg.join("\n"));
+  }
   function renderCart() {
     const c = count();
     $("#cartbar").hidden = !c || onSite;
     $("#cart-sum").textContent = `${c} ${T(c > 1 ? "cart_items" : "cart_item")} · ${dh(total())}`;
     $("#cart-list").innerHTML = Object.entries(cart).map(([id, q]) =>
       `<li><span class="n">${esc(byId(id)[lang].name)}</span><span class="qty"><button type="button" data-dec="${id}" aria-label="−">−</button><b>${q}</b><button type="button" data-inc="${id}" aria-label="+">+</button></span><span>${dh(byId(id).price * q)}</span></li>`).join("");
-    $("#cart-total").textContent = dh(total());
-    $("#cart-note").textContent = T("delivery_note").replace("{fee}", BUSINESS.deliveryFee);
-    const lines = Object.entries(cart).map(([id, q]) => `${q} x ${byId(id)[lang].name}`);
-    $("#cart-wa").href = wa(`${T("wa_intro")}\n${lines.join("\n")}\n${T("wa_total")} : ${dh(total())} (${T("wa_nodelivery")})`);
+    const del = mode === "delivery";
+    document.querySelectorAll("[data-mode]").forEach(b => { const on = b.dataset.mode === mode; b.classList.toggle("on", on); b.setAttribute("aria-pressed", on); });
+    $("#addr").hidden = !del;
+    if (!del) { $("#addr").classList.remove("bad"); $("#addr-err").hidden = true; }
+    $("#cart-note").textContent = T(del ? "note_delivery" : "note_pickup").replace("{fee}", BUSINESS.deliveryFee);
+    $("#sum-sub").textContent = dh(total());
+    $("#sum-fee-row").hidden = !del; $("#sum-fee").textContent = dh(BUSINESS.deliveryFee);
+    $("#cart-total").textContent = dh(total() + fee());
+    updateWa();
     if (!c) closeSheet();
   }
   const change = (id, d) => { cart[id] = (cart[id] || 0) + d; if (cart[id] <= 0) delete cart[id]; renderCart(); };
@@ -108,34 +167,55 @@
   function closeSheet() { $("#sheet").hidden = true; $("#scrim").hidden = true; }
 
   /* ----- Vidéo et mode sur place ----- */
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hv = $("#hv");
+  function playVideo() {
+    if (onSite || calm) return;
+    const p = hv.play();
+    if (p && p.catch) p.catch(() => { $("#vplay").hidden = false; });   // lecture auto bloquée (ex. économie d'énergie) : bouton ▶
+  }
   function applyMode() {
     document.body.classList.toggle("onsite", onSite);
-    const v = $("#hv"), calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (onSite || calm) { v.pause(); v.removeAttribute("src"); v.load(); }
-    else if (!v.getAttribute("src")) { v.src = SPECIAL.video; v.play().catch(() => {}); }
+    if (onSite || calm) hv.pause(); else playVideo();
     $("#menu-sub").textContent = T(onSite ? "menu_sub_onsite" : "menu_sub_home");
     renderCart();
   }
+  hv.addEventListener("playing", () => { $("#vplay").hidden = true; });
+  $("#vplay").onclick = () => { const p = hv.play(); if (p && p.then) p.then(() => { $("#vplay").hidden = true; }).catch(() => {}); };
+  if ("IntersectionObserver" in window)
+    new IntersectionObserver(es => es.forEach(e => { if (onSite || calm) return; if (e.isIntersecting) playVideo(); else hv.pause(); }), { threshold: .25 }).observe(hv);
+  ["touchstart", "pointerdown", "keydown"].forEach(ev => addEventListener(ev, () => { if (hv.paused) playVideo(); }, { once: true, passive: true }));
 
   /* ----- Événements ----- */
   document.addEventListener("click", e => {
+    const t3 = e.target.closest("[data-3d]"); if (t3 && t3.dataset["3d"]) return open3d(t3.dataset["3d"]);
     const a = e.target.closest("[data-add]"); if (a) return change(a.dataset.add, 1);
     const i = e.target.closest("[data-inc]"); if (i) return change(i.dataset.inc, 1);
     const d = e.target.closest("[data-dec]"); if (d) return change(d.dataset.dec, -1);
+    const m = e.target.closest("[data-mode]"); if (m) { mode = m.dataset.mode; renderCart(); if (mode === "delivery") $("#addr-in").focus(); }
+  });
+  /* Livraison : l'adresse est obligatoire avant d'ouvrir WhatsApp */
+  $("#addr-in").addEventListener("input", () => { updateWa(); if (addrValue()) { $("#addr").classList.remove("bad"); $("#addr-err").hidden = true; } });
+  $("#cart-wa").addEventListener("click", e => {
+    if (mode === "delivery" && !addrValue()) {
+      e.preventDefault(); $("#addr").classList.add("bad"); $("#addr-err").hidden = false; $("#addr-in").focus();
+    }
   });
   $("#cart-open").onclick = openSheet; $("#sheet-x").onclick = closeSheet; $("#scrim").onclick = closeSheet;
-  $("#cart-clear").onclick = () => { for (const id in cart) delete cart[id]; renderCart(); };
+  $("#cart-clear").onclick = () => { for (const id in cart) delete cart[id]; mode = "pickup"; $("#addr-in").value = ""; renderCart(); };
   document.addEventListener("keydown", e => {
-    if (e.key === "Escape") closeSheet();
+    if (e.key === "Escape") { closeSheet(); close3d(); }
     if (e.target.closest("#cookies")) { if (e.key === "ArrowRight") go(k + 1); if (e.key === "ArrowLeft") go(k - 1); }
   });
+  $("#m3d-x").onclick = close3d; $("#m3d").addEventListener("click", e => { if (e.target.id === "m3d") close3d(); });
   $("#cf-next").onclick = () => go(k + 1); $("#cf-prev").onclick = () => go(k - 1);
   let x0 = null; const cf = $("#cf");
   cf.onpointerdown = e => x0 = e.clientX;
   cf.onpointerup = e => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) go(k + (e.clientX < x0 ? 1 : -1)); x0 = null; };
   $("#lang").onclick = () => {
     lang = lang === "fr" ? "en" : "fr"; try { localStorage.setItem("lang", lang); } catch (e) {}
-    renderTexts(); renderLists(); go(k); renderCart();
+    const reopen = m3dId; close3d();
+    renderTexts(); renderLists(); go(k); renderCart(); if (reopen) open3d(reopen);
   };
   addEventListener("hashchange", () => {
     if (location.hash === "#surplace") onSite = true; else if (location.hash === "#commander") onSite = false; else return;
