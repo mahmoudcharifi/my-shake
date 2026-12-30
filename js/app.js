@@ -20,6 +20,8 @@
       rev_form_t: "Laisse ton avis", rev_name: "Ton prénom ou pseudo", rev_name_ph: "Ex : Sara (facultatif)", rev_rate: "Ta note", rev_text: "Ton avis", rev_text_ph: "Dis ce que tu veux : les cookies, la glace, la livraison, l'accueil...",
       rev_send: "Envoyer mon avis", rev_ok: "Merci ! Ton avis est publié.", rev_err_net: "Impossible d'envoyer pour le moment, réessaie dans un instant.", rev_err_many: "Tu as déjà envoyé plusieurs avis. Réessaie plus tard.", rev_err_links: "Les liens ne sont pas acceptés dans un avis.",
       rev_err_stars: "Choisis une note de 1 à 5 étoiles.", rev_err_text: "Écris ton avis avant d'envoyer.", rev_anon: "Anonyme", rev_star_l: "étoile(s)", wa_rev: "Nouvel avis sur le site",
+      nav_reviews: "Avis", rev_tag: "Ils en parlent", rev_count_1: "{n} avis", rev_count_n: "{n} avis", rev_more: "Voir plus d'avis",
+      rev_words: ["Décevant", "Moyen", "Bien", "Très bien", "Excellent !"], rev_ok_wa: "Merci ! Ton avis a été envoyé à My Shake sur WhatsApp.",
     },
     en: {
       mode_title: "How would you like your order?", mode_pickup: "I'll pick it up", mode_delivery: "Delivery in Salé",
@@ -31,6 +33,8 @@
       rev_form_t: "Leave a review", rev_name: "Your first name or nickname", rev_name_ph: "e.g. Sara (optional)", rev_rate: "Your rating", rev_text: "Your review", rev_text_ph: "Say anything: the cookies, the ice cream, delivery, service...",
       rev_send: "Send my review", rev_ok: "Thank you! Your review is published.", rev_err_net: "Could not send right now, please try again shortly.", rev_err_many: "You already sent several reviews. Please try later.", rev_err_links: "Links are not allowed in a review.",
       rev_err_stars: "Please pick a rating from 1 to 5 stars.", rev_err_text: "Please write your review first.", rev_anon: "Anonymous", rev_star_l: "star(s)", wa_rev: "New review from the website",
+      nav_reviews: "Reviews", rev_tag: "What people say", rev_count_1: "{n} review", rev_count_n: "{n} reviews", rev_more: "Show more reviews",
+      rev_words: ["Disappointing", "Okay", "Good", "Very good", "Excellent!"], rev_ok_wa: "Thank you! Your review was sent to My Shake on WhatsApp.",
     },
   };
   for (const l in EXTRA) Object.assign(I18N[l], EXTRA[l]);
@@ -233,26 +237,82 @@
   $("#floats").innerHTML = (SPECIAL.floating || []).map((src, i) => `<img class="float f${i + 1}" src="${src}" alt="" loading="lazy" aria-hidden="true">`).join("");
 
   /* ---------- Avis clients : liste en ligne (/api/reviews) + avis fixes de js/reviews.js ---------- */
-  let revStars = 0, apiReviews = [];
-  const ADMIN = (location.hash.match(/^#admin=(.+)$/) || [])[1];   // ouvre le site avec #admin=TA_CLE pour voir les boutons Supprimer
+  let revStars = 0, apiReviews = [], revShown = 6, sumSeen = false, freshId = null;
+  const seen = new Set();
+  const ADMIN = (location.hash.match(/^#admin=(.+)$/) || [])[1];   // ouvre le site avec #admin=TON_MOT_DE_PASSE pour voir les boutons Supprimer
+  const PAL = ["#365746", "#c9553d", "#5b7f95", "#8a6f9e", "#3f8f6b", "#b9782e"];
+  const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
+  const colorOf = s => PAL[[...String(s)].reduce((a, c) => a + c.charCodeAt(0), 0) % PAL.length];
+  const keyOf = (r, i) => r.id || "s" + i + (r.name || "") + r.text.slice(0, 10);
+
+  /* apparition au défilement + compteur de la note */
+  function countUp(el) {
+    const to = +el.dataset.count, t0 = performance.now();
+    const step = t => { const p = Math.min(1, (t - t0) / 900); el.textContent = (to * (1 - Math.pow(1 - p, 3))).toFixed(1); if (p < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+  }
+  function reveal(el) {
+    el.classList.add("in");
+    if (el.dataset.k) seen.add(el.dataset.k);
+    const c = el.querySelector("[data-count]"); if (c && !REDUCED) countUp(c);
+  }
+  const io = ("IntersectionObserver" in window && !REDUCED)
+    ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { io.unobserve(e.target); reveal(e.target); } }), { threshold: .12 }) : null;
+  const watch = root => root.querySelectorAll(".rv:not(.in)").forEach(el => io ? io.observe(el) : reveal(el));
+
+  function sumHTML(list) {
+    if (!list.length) return `<div class="rv"><div class="sum-empty"><span class="big-star">★</span><p>${esc(T("rev_empty"))}</p></div></div>`;
+    const n = list.length, avg = Math.round(list.reduce((a, r) => a + r.stars, 0) / n * 10) / 10;
+    const dist = [5, 4, 3, 2, 1].map(v => list.filter(r => Math.round(r.stars) === v).length);
+    return `<div class="rv${sumSeen ? " in" : ""}"><div class="sum-box">
+      <div><div class="sum-n"><b data-count="${avg.toFixed(1)}">${avg.toFixed(1)}</b><span>/5</span></div>
+      <div class="sum-st" role="img" aria-label="${avg.toFixed(1)}/5">★★★★★<span class="fg" style="--p:${(avg / 5 * 100).toFixed(1)}%">★★★★★</span></div>
+      <p class="sum-c">${esc(T(n === 1 ? "rev_count_1" : "rev_count_n").replace("{n}", n))}</p></div>
+      <ul class="sum-bars">${dist.map((c, i) => `<li><span>${5 - i}★</span><i><u style="--w:${Math.round(c / n * 100)}%"></u></i><em>${c}</em></li>`).join("")}</ul></div></div>`;
+  }
+  function cardHTML(r, i) {
+    const k = keyOf(r, i), nm = r.name || T("rev_anon");
+    return `<article class="rev-card rv${seen.has(k) ? " in" : ""}${r.id && r.id === freshId ? " fresh" : ""}" data-k="${esc(k)}" style="--d:${(i % 6) * 70}ms">
+      <div class="rc-top"><span class="av" style="--bg:${colorOf(nm)}">${esc([...nm][0].toUpperCase())}</span><div><b>${esc(nm)}</b>${r.date ? `<small>${esc(r.date)}</small>` : ""}</div></div>
+      <div class="st" role="img" aria-label="${r.stars}/5">${stars(Math.round(r.stars))}</div>
+      <p>${esc(r.text)}</p>${ADMIN && r.id ? `<button class="rev-del" type="button" data-del="${esc(r.id)}">Supprimer</button>` : ""}</article>`;
+  }
   function renderReviews() {
-    const list = [...apiReviews, ...(typeof REVIEWS !== "undefined" ? REVIEWS : [])].filter(r => r && r.text && r.stars >= 1 && r.stars <= 5);
-    $("#rev-list").innerHTML = list.length
-      ? list.map(r => `<article class="rev-card"><div class="st" role="img" aria-label="${r.stars}/5">${stars(Math.round(r.stars))}</div><p>${esc(r.text)}</p><b>${esc(r.name || T("rev_anon"))}</b>${r.date ? `<small>${esc(r.date)}</small>` : ""}${ADMIN && r.id ? `<button class="rev-del" type="button" data-del="${esc(r.id)}">Supprimer</button>` : ""}</article>`).join("")
-      : `<p class="rev-empty">${esc(T("rev_empty"))}</p>`;
-    $("#rev-stars").innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${n === revStars}" aria-label="${n} ${esc(T("rev_star_l"))}" data-star="${n}" class="${n <= revStars ? "on" : ""}">★</button>`).join("");
+    const all = [...apiReviews, ...(typeof REVIEWS !== "undefined" ? REVIEWS : [])].filter(r => r && r.text && r.stars >= 1 && r.stars <= 5);
+    $("#rev-sum").innerHTML = sumHTML(all);
+    if (all.length) sumSeen = true;
+    $("#rev-list").innerHTML = all.slice(0, revShown).map(cardHTML).join("")
+      + (all.length > revShown ? `<button class="btn ghost dark rev-more" type="button">${esc(T("rev_more"))}</button>` : "");
+    watch($("#reviews")); paintStars();
   }
   async function loadReviews() {
     try { const r = await fetch("/api/reviews"); if (r.ok) { apiReviews = await r.json(); renderReviews(); } } catch (e) {}
   }
+
+  /* étoiles du formulaire */
+  $("#rev-stars").innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" data-star="${n}">★</button>`).join("");
+  function paintStars(hov = 0) {
+    const n = hov || revStars;
+    $("#rev-stars").querySelectorAll("button").forEach(b => {
+      const v = +b.dataset.star;
+      b.classList.toggle("on", v <= n); b.setAttribute("aria-checked", String(v === revStars)); b.setAttribute("aria-label", v + " " + T("rev_star_l"));
+    });
+    $("#rev-word").textContent = n ? T("rev_words")[n - 1] : "";
+  }
   $("#rev-stars").addEventListener("click", e => {
     const b = e.target.closest("[data-star]"); if (!b) return;
-    revStars = +b.dataset.star; renderReviews(); $("#rev-err").hidden = true;
+    revStars = +b.dataset.star; paintStars(); $("#rev-err").hidden = true;
+    b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
   });
+  $("#rev-stars").addEventListener("mouseover", e => { const b = e.target.closest("[data-star]"); if (b) paintStars(+b.dataset.star); });
+  $("#rev-stars").addEventListener("mouseleave", () => paintStars());
+  $("#rev-text").addEventListener("input", e => { $("#rev-cnt").textContent = e.target.value.length + "/500"; });
+
   $("#rev-list").addEventListener("click", async e => {
+    if (e.target.closest(".rev-more")) { revShown += 6; renderReviews(); return; }
     const b = e.target.closest("[data-del]"); if (!b || !ADMIN || !confirm("Supprimer cet avis ?")) return;
-    try { const r = await fetch("/api/reviews?id=" + encodeURIComponent(b.dataset.del), { method: "DELETE", headers: { "x-admin-key": ADMIN } }); if (r.ok) loadReviews(); else alert("Clé admin incorrecte"); } catch (er) {}
+    try { const r = await fetch("/api/reviews?id=" + encodeURIComponent(b.dataset.del), { method: "DELETE", headers: { "x-admin-key": ADMIN } }); if (r.ok) loadReviews(); else alert("Mot de passe admin incorrect"); } catch (er) {}
   });
   $("#rev-form").addEventListener("submit", async e => {
     e.preventDefault();
@@ -260,15 +320,23 @@
     const bad = !revStars ? "rev_err_stars" : !text ? "rev_err_text" : "";
     err.hidden = !bad; ok.hidden = true;
     if (bad) { err.textContent = T(bad); return; }
-    const btn = $("#rev-form button[type=submit]"); btn.disabled = true;
+    const btn = $("#rev-form button[type=submit]"); btn.disabled = true; btn.classList.add("busy");
+    let okMsg = "rev_ok";
     try {
       const r = await fetch("/api/reviews", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, stars: revStars, text, website: $("#rev-web").value }) });
       if (r.status === 429 || r.status === 400) { const j = await r.json().catch(() => ({})); err.textContent = T(r.status === 429 ? "rev_err_many" : j.error === "links" ? "rev_err_links" : "rev_err_net"); err.hidden = false; return; }
       if (!r.ok) throw new Error("api");
+      const rev = await r.json().catch(() => null);
+      if (rev && rev.id) { freshId = rev.id; apiReviews.unshift(rev); }
     } catch (er) {   // base en ligne indisponible : on envoie l'avis sur WhatsApp
+      okMsg = "rev_ok_wa";
       window.open(wa(`${T("wa_rev")}\n${stars(revStars)} (${revStars}/5)\n${T("rev_name")} : ${name || T("rev_anon")}\n${text}`), "_blank", "noopener");
-    } finally { btn.disabled = false; }
-    ok.hidden = false; $("#rev-name").value = ""; $("#rev-text").value = ""; revStars = 0; renderReviews(); loadReviews();
+    } finally { btn.disabled = false; btn.classList.remove("busy"); }
+    ok.textContent = T(okMsg); ok.hidden = false;
+    $("#rev-name").value = ""; $("#rev-text").value = ""; $("#rev-cnt").textContent = "0/500"; revStars = 0;
+    renderReviews();
+    if (freshId) { $("#rev-list").firstElementChild?.scrollIntoView({ behavior: REDUCED ? "auto" : "smooth", block: "center" }); loadReviews(); }
   });
+  watch($("#reviews"));
   renderTexts(); renderLists(); renderReviews(); loadReviews(); applySections(); buildCarousel(); applyMode();
 })();

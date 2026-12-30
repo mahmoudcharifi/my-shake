@@ -24,6 +24,7 @@
     <a href="#cookies" data-i18n="nav_cookies"></a>
     <a href="#menu" data-i18n="nav_menu"></a>
     <a href="#offers" id="nav-offers" data-i18n="nav_offers" hidden></a>
+    <a href="#reviews" data-i18n="nav_reviews"></a>
     <a href="#contact" data-i18n="nav_contact"></a>
   </nav>
   <button class="chip" id="lang" type="button"></button>
@@ -91,24 +92,33 @@
       <div><b>3</b><h3 data-i18n="how3_t"></h3><p data-i18n="how3_d"></p></div>
     </div>
   </section>
-  <!-- AVIS CLIENTS : les avis publiés sont dans js/reviews.js -->
-  <section class="sec rev" id="reviews">
-    <h2 data-i18n="rev_title"></h2>
-    <p class="sub" data-i18n="rev_sub"></p>
-    <div class="rev-list" id="rev-list"></div>
-    <form class="rev-form" id="rev-form" novalidate>
-      <h3 data-i18n="rev_form_t"></h3>
-      <label for="rev-name" data-i18n="rev_name"></label>
-      <input id="rev-name" type="text" maxlength="40" autocomplete="nickname" data-i18n-ph="rev_name_ph">
-      <span class="rev-l" id="rev-stars-l" data-i18n="rev_rate"></span>
-      <div class="stars-in" id="rev-stars" role="radiogroup" aria-labelledby="rev-stars-l"></div>
-      <input class="rev-hp" id="rev-web" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
-      <label for="rev-text" data-i18n="rev_text"></label>
-      <textarea id="rev-text" rows="4" maxlength="500" data-i18n-ph="rev_text_ph"></textarea>
-      <small class="rev-err" id="rev-err" hidden></small>
-      <button class="btn" type="submit" data-i18n="rev_send"></button>
-      <p class="rev-ok" id="rev-ok" hidden data-i18n="rev_ok"></p>
-    </form>
+  <!-- AVIS CLIENTS : les avis arrivent de /api/reviews ; les avis fixes sont dans js/reviews.js -->
+  <section class="rev" id="reviews">
+    <div class="rev-in">
+      <header class="rev-head rv">
+        <span class="rev-tag" data-i18n="rev_tag"></span>
+        <h2 data-i18n="rev_title"></h2>
+        <p class="sub" data-i18n="rev_sub"></p>
+      </header>
+      <div class="rev-grid">
+        <div class="rev-sum" id="rev-sum" aria-live="polite"></div>
+        <div class="rev-list" id="rev-list"></div>
+        <form class="rev-form rv" id="rev-form" novalidate>
+          <h3 data-i18n="rev_form_t"></h3>
+          <label for="rev-name" data-i18n="rev_name"></label>
+          <input id="rev-name" type="text" maxlength="40" autocomplete="nickname" data-i18n-ph="rev_name_ph">
+          <input class="rev-hp" id="rev-web" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <span class="rev-l" id="rev-stars-l" data-i18n="rev_rate"></span>
+          <div class="stars-row"><div class="stars-in" id="rev-stars" role="radiogroup" aria-labelledby="rev-stars-l"></div><span class="rev-word" id="rev-word" aria-live="polite"></span></div>
+          <label for="rev-text" data-i18n="rev_text"></label>
+          <textarea id="rev-text" rows="4" maxlength="500" data-i18n-ph="rev_text_ph"></textarea>
+          <small class="rev-cnt" id="rev-cnt">0/500</small>
+          <small class="rev-err" id="rev-err" hidden></small>
+          <button class="btn" type="submit" data-i18n="rev_send"></button>
+          <p class="rev-ok" id="rev-ok" hidden></p>
+        </form>
+      </div>
+    </div>
   </section>
 </main>
 
