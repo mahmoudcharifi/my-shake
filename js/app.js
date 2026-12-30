@@ -196,7 +196,10 @@
   $("#vplay").onclick = () => { const p = hv.play(); if (p && p.then) p.then(() => { $("#vplay").hidden = true; }).catch(() => {}); };
   if ("IntersectionObserver" in window)
     new IntersectionObserver(es => es.forEach(e => { if (onSite || calm) return; if (e.isIntersecting) playVideo(); else hv.pause(); }), { threshold: .25 }).observe(hv);
-  ["touchstart", "pointerdown", "keydown"].forEach(ev => addEventListener(ev, () => { if (hv.paused) playVideo(); }, { once: true, passive: true }));
+  /* iOS (surtout en mode économie d'énergie) n'accepte la lecture qu'après un vrai geste : touchend / click comptent, touchstart non. */
+  ["touchend", "click", "pointerup", "keydown"].forEach(ev => addEventListener(ev, () => { if (hv.paused) playVideo(); }, { passive: true }));
+  hv.addEventListener("loadeddata", playVideo);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && hv.paused) playVideo(); });
 
   /* ----- Événements ----- */
   document.addEventListener("click", e => {
