@@ -139,7 +139,7 @@ h1 em{font-style:normal;color:var(--gold)}
 .link{display:block;margin:14px auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;cursor:pointer;font:inherit}
 
 /* ---------- Mode « sur place » (lien #surplace) : menu seul ---------- */
-.onsite .hero,.onsite .strip,.onsite #cookies,.onsite .how,.onsite .links,.onsite [data-add],.onsite .cartbar,.onsite .sheet,.onsite .scrim{display:none!important}
+.onsite .hero,.onsite .strip,.onsite #cookies,.onsite .how,.onsite #reviews,.onsite .links,.onsite [data-add],.onsite .cartbar,.onsite .sheet,.onsite .scrim{display:none!important}
 .onsite .onsite-only{display:inline-flex}
 .onsite main{padding-top:calc(var(--nav-h) + env(safe-area-inset-top,0px))}
 
@@ -202,3 +202,24 @@ h1 em{font-style:normal;color:var(--gold)}
 .m3d-f{display:flex;align-items:center;justify-content:space-between}.m3d-f b{font:2rem "Lilita One",sans-serif;color:var(--gold)}
 .onsite [data-add]{display:none!important}
 .m3d-body model-viewer::part(default-progress-bar){display:none}
+
+/* ---------- Avis ---------- */
+.rev-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:16px;margin-bottom:34px}
+.rev-card{background:var(--card);border:2px solid rgba(54,87,70,.15);border-radius:var(--r);padding:20px}
+.rev-card .st{color:var(--gold);font-size:1.25rem;letter-spacing:2px}
+.rev-card p{margin:8px 0 10px;overflow-wrap:anywhere}
+.rev-card b{color:var(--green)}.rev-card small{color:var(--muted);margin-left:6px}
+.rev-empty{grid-column:1/-1;color:var(--muted);margin:0}
+.rev-form{max-width:560px;background:var(--card);border:2px solid rgba(54,87,70,.15);border-radius:var(--r);padding:24px;display:grid;gap:8px}
+.rev-form h3{font-size:1.7rem;color:var(--green);margin-bottom:4px}
+.rev-form label,.rev-l{font-weight:800;color:var(--green);margin-top:6px}
+.rev-form input,.rev-form textarea{font:inherit;width:100%;padding:12px 14px;border:2px solid rgba(54,87,70,.3);border-radius:14px;background:#fff;color:var(--ink);resize:vertical}
+.rev-form input:focus,.rev-form textarea:focus{outline:3px solid var(--gold);outline-offset:1px}
+.stars-in{display:flex;gap:4px}
+.stars-in button{background:none;border:0;padding:2px;font-size:2.2rem;line-height:1;cursor:pointer;color:#cfc8b4;-webkit-tap-highlight-color:transparent}
+.stars-in button.on{color:var(--gold)}
+.rev-err{color:#b3261e;font-weight:700}
+.rev-form .btn{margin-top:8px}
+.rev-ok{background:#e3f1e7;color:var(--green-d);padding:12px 14px;border-radius:14px;font-weight:700;margin:6px 0 0}
+.rev-hp{position:absolute!important;left:-9999px;width:1px!important;height:1px!important;opacity:0}
+.rev-del{margin-left:8px;font:700 .8rem Nunito,sans-serif;color:#b3261e;background:none;border:1px solid #b3261e;border-radius:99px;padding:2px 10px;cursor:pointer}

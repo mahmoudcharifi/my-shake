@@ -91,6 +91,25 @@
       <div><b>3</b><h3 data-i18n="how3_t"></h3><p data-i18n="how3_d"></p></div>
     </div>
   </section>
+  <!-- AVIS CLIENTS : les avis publiés sont dans js/reviews.js -->
+  <section class="sec rev" id="reviews">
+    <h2 data-i18n="rev_title"></h2>
+    <p class="sub" data-i18n="rev_sub"></p>
+    <div class="rev-list" id="rev-list"></div>
+    <form class="rev-form" id="rev-form" novalidate>
+      <h3 data-i18n="rev_form_t"></h3>
+      <label for="rev-name" data-i18n="rev_name"></label>
+      <input id="rev-name" type="text" maxlength="40" autocomplete="nickname" data-i18n-ph="rev_name_ph">
+      <span class="rev-l" id="rev-stars-l" data-i18n="rev_rate"></span>
+      <div class="stars-in" id="rev-stars" role="radiogroup" aria-labelledby="rev-stars-l"></div>
+      <input class="rev-hp" id="rev-web" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <label for="rev-text" data-i18n="rev_text"></label>
+      <textarea id="rev-text" rows="4" maxlength="500" data-i18n-ph="rev_text_ph"></textarea>
+      <small class="rev-err" id="rev-err" hidden></small>
+      <button class="btn" type="submit" data-i18n="rev_send"></button>
+      <p class="rev-ok" id="rev-ok" hidden data-i18n="rev_ok"></p>
+    </form>
+  </section>
 </main>
 
 <footer class="foot" id="contact">
@@ -146,6 +165,7 @@
 </div>
 
 <script src="js/data.js"></script>
+<script src="js/reviews.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>

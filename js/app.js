@@ -16,6 +16,10 @@
       note_pickup: "Retrait au magasin : N° 28, Lotissement, 1 Route de Mehdia, Salé.", note_delivery: "Livraison à Salé uniquement : {fee} dh en plus.",
       sum_sub: "Sous-total", sum_fee: "Livraison",
       wa_sub: "Sous-total", wa_fee: "Livraison", wa_mode: "Mode", wa_pickup: "Retrait sur place", wa_delivery: "Livraison à domicile (Salé)", wa_addr: "Adresse",
+      rev_title: "Avis des clients", rev_sub: "Tu as goûté ? Dis-nous ce que tu en as pensé !", rev_empty: "Pas encore d'avis publié. Sois le premier à écrire le tien !",
+      rev_form_t: "Laisse ton avis", rev_name: "Ton prénom ou pseudo", rev_name_ph: "Ex : Sara (facultatif)", rev_rate: "Ta note", rev_text: "Ton avis", rev_text_ph: "Dis ce que tu veux : les cookies, la glace, la livraison, l'accueil...",
+      rev_send: "Envoyer mon avis", rev_ok: "Merci ! Ton avis est publié.", rev_err_net: "Impossible d'envoyer pour le moment, réessaie dans un instant.", rev_err_many: "Tu as déjà envoyé plusieurs avis. Réessaie plus tard.", rev_err_links: "Les liens ne sont pas acceptés dans un avis.",
+      rev_err_stars: "Choisis une note de 1 à 5 étoiles.", rev_err_text: "Écris ton avis avant d'envoyer.", rev_anon: "Anonyme", rev_star_l: "étoile(s)", wa_rev: "Nouvel avis sur le site",
     },
     en: {
       mode_title: "How would you like your order?", mode_pickup: "I'll pick it up", mode_delivery: "Delivery in Salé",
@@ -23,6 +27,10 @@
       note_pickup: "Pick up in store: N° 28, Lotissement, 1 Route de Mehdia, Salé.", note_delivery: "Delivery in Salé only: {fee} dh extra.",
       sum_sub: "Subtotal", sum_fee: "Delivery",
       wa_sub: "Subtotal", wa_fee: "Delivery", wa_mode: "Mode", wa_pickup: "Pick up in store", wa_delivery: "Home delivery (Salé)", wa_addr: "Address",
+      rev_title: "Customer reviews", rev_sub: "Tried us? Tell us what you thought!", rev_empty: "No review published yet. Be the first to write one!",
+      rev_form_t: "Leave a review", rev_name: "Your first name or nickname", rev_name_ph: "e.g. Sara (optional)", rev_rate: "Your rating", rev_text: "Your review", rev_text_ph: "Say anything: the cookies, the ice cream, delivery, service...",
+      rev_send: "Send my review", rev_ok: "Thank you! Your review is published.", rev_err_net: "Could not send right now, please try again shortly.", rev_err_many: "You already sent several reviews. Please try later.", rev_err_links: "Links are not allowed in a review.",
+      rev_err_stars: "Please pick a rating from 1 to 5 stars.", rev_err_text: "Please write your review first.", rev_anon: "Anonymous", rev_star_l: "star(s)", wa_rev: "New review from the website",
     },
   };
   for (const l in EXTRA) Object.assign(I18N[l], EXTRA[l]);
@@ -215,7 +223,7 @@
   $("#lang").onclick = () => {
     lang = lang === "fr" ? "en" : "fr"; try { localStorage.setItem("lang", lang); } catch (e) {}
     const reopen = m3dId; close3d();
-    renderTexts(); renderLists(); go(k); renderCart(); if (reopen) open3d(reopen);
+    renderTexts(); renderLists(); renderReviews(); go(k); renderCart(); if (reopen) open3d(reopen);
   };
   addEventListener("hashchange", () => {
     if (location.hash === "#surplace") onSite = true; else if (location.hash === "#commander") onSite = false; else return;
@@ -223,5 +231,44 @@
   });
 
   $("#floats").innerHTML = (SPECIAL.floating || []).map((src, i) => `<img class="float f${i + 1}" src="${src}" alt="" loading="lazy" aria-hidden="true">`).join("");
-  renderTexts(); renderLists(); applySections(); buildCarousel(); applyMode();
+
+  /* ---------- Avis clients : liste en ligne (/api/reviews) + avis fixes de js/reviews.js ---------- */
+  let revStars = 0, apiReviews = [];
+  const ADMIN = (location.hash.match(/^#admin=(.+)$/) || [])[1];   // ouvre le site avec #admin=TA_CLE pour voir les boutons Supprimer
+  const stars = n => "★".repeat(n) + "☆".repeat(5 - n);
+  function renderReviews() {
+    const list = [...apiReviews, ...(typeof REVIEWS !== "undefined" ? REVIEWS : [])].filter(r => r && r.text && r.stars >= 1 && r.stars <= 5);
+    $("#rev-list").innerHTML = list.length
+      ? list.map(r => `<article class="rev-card"><div class="st" role="img" aria-label="${r.stars}/5">${stars(Math.round(r.stars))}</div><p>${esc(r.text)}</p><b>${esc(r.name || T("rev_anon"))}</b>${r.date ? `<small>${esc(r.date)}</small>` : ""}${ADMIN && r.id ? `<button class="rev-del" type="button" data-del="${esc(r.id)}">Supprimer</button>` : ""}</article>`).join("")
+      : `<p class="rev-empty">${esc(T("rev_empty"))}</p>`;
+    $("#rev-stars").innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" role="radio" aria-checked="${n === revStars}" aria-label="${n} ${esc(T("rev_star_l"))}" data-star="${n}" class="${n <= revStars ? "on" : ""}">★</button>`).join("");
+  }
+  async function loadReviews() {
+    try { const r = await fetch("/api/reviews"); if (r.ok) { apiReviews = await r.json(); renderReviews(); } } catch (e) {}
+  }
+  $("#rev-stars").addEventListener("click", e => {
+    const b = e.target.closest("[data-star]"); if (!b) return;
+    revStars = +b.dataset.star; renderReviews(); $("#rev-err").hidden = true;
+  });
+  $("#rev-list").addEventListener("click", async e => {
+    const b = e.target.closest("[data-del]"); if (!b || !ADMIN || !confirm("Supprimer cet avis ?")) return;
+    try { const r = await fetch("/api/reviews?id=" + encodeURIComponent(b.dataset.del), { method: "DELETE", headers: { "x-admin-key": ADMIN } }); if (r.ok) loadReviews(); else alert("Clé admin incorrecte"); } catch (er) {}
+  });
+  $("#rev-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const name = $("#rev-name").value.trim(), text = $("#rev-text").value.trim(), err = $("#rev-err"), ok = $("#rev-ok");
+    const bad = !revStars ? "rev_err_stars" : !text ? "rev_err_text" : "";
+    err.hidden = !bad; ok.hidden = true;
+    if (bad) { err.textContent = T(bad); return; }
+    const btn = $("#rev-form button[type=submit]"); btn.disabled = true;
+    try {
+      const r = await fetch("/api/reviews", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name, stars: revStars, text, website: $("#rev-web").value }) });
+      if (r.status === 429 || r.status === 400) { const j = await r.json().catch(() => ({})); err.textContent = T(r.status === 429 ? "rev_err_many" : j.error === "links" ? "rev_err_links" : "rev_err_net"); err.hidden = false; return; }
+      if (!r.ok) throw new Error("api");
+    } catch (er) {   // base en ligne indisponible : on envoie l'avis sur WhatsApp
+      window.open(wa(`${T("wa_rev")}\n${stars(revStars)} (${revStars}/5)\n${T("rev_name")} : ${name || T("rev_anon")}\n${text}`), "_blank", "noopener");
+    } finally { btn.disabled = false; }
+    ok.hidden = false; $("#rev-name").value = ""; $("#rev-text").value = ""; revStars = 0; renderReviews(); loadReviews();
+  });
+  renderTexts(); renderLists(); renderReviews(); loadReviews(); applySections(); buildCarousel(); applyMode();
 })();
